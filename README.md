@@ -1,6 +1,9 @@
 # ISA-444-Final-Project
 This project dissects a hotel occupancy data frame and analyzes several different forecasting models. It compares and contrasts the accuracy of these models across several metrics and determines the best model for each hotel. Finally, it creates prediction plots for each hotel. 
 
+## My Code is available in the following link:
+https://colab.research.google.com/drive/15eJFkSWve7lm9R0j-C0Rsd3oIXp6kJhU?usp=sharing 
+
 # 2. The Data
 After installing all necessary library imports, I read and cleansed the data. This dataframe tracks hotel occupancy levels across 19 hotels and carries 60 days worth of "on the book" occupancy percentages. I discovered that two of the hotels (77 and 28) were missing copious amounts of data, so they were removed from the dataframe. I then made a copy of the data without all of the OTB columns to make it easier to use for the modeling. Lastly, I did a basic plot function to get an idea of the data I am working with
 
