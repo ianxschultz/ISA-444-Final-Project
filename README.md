@@ -18,9 +18,9 @@ cv_df = sf.cross_validation(
 )
 
 # 5. Machine Learning Models
-Moving into some more complex models, I chose a LightGBM model for my machine learning model. I apllied a daily frequency as that is what we are trying to predict, as well as establishing lags from 28 days to 56 days. Since we are trying to forecast a 28 day horizon, lags from 1-2 months prior may be very useful. In addition I added lags for 60, 90, and 365 days to cover any seasonality that may be imbedded in the data. 
+Moving into some more complex models, I chose a LightGBM model for my machine learning model. I applied a daily frequency as that is what we are trying to predict, as well as establishing lags from 28 days to 56 days. Since we are trying to forecast a 28 day horizon, lags from 1-2 months prior may be very useful. In addition I added lags for 60, 90, and 365 days to cover any seasonality that may be imbedded in the data. 
 
-I then completed the cross validation using the same process as with the StatsForecast. It is important to note on this that the data frame used for the cross validation cannot be the training data as it was with the stats forecast. The LightGBM model uses the OTB data which I previosly removed in step 2. To fix this, I made another copy of the test data and added back the OTB_28 column as we are predicting the next 28 days, and used this data frame for the cross validation. 
+I then completed the cross validation using the same process as with the StatsForecast. It is important to note on this that the data frame used for the cross validation cannot be the training data as it was with the statsforecast. The LightGBM model uses the OTB data which I previosly removed in step 2. To fix this, I made another copy of the test data and added back the OTB_28 column as we are predicting the next 28 days, and used this data frame for the cross validation. 
 
 # 6. Neural Forecasting Models
 These models gave me the most difficulty, and after some research I concluded that it was because of the randomness of the models. Because they ran random models to find a match, they would only work sometimes. To combat this, I limited the number of samples to 1 as seen in the code below: 
@@ -31,7 +31,7 @@ nf = NeuralForecast(
     freq='D'
 )
 # 7. Neural Forecasting Cross Validation
-I know we were supposed to have a 5-fold cross validation fo each model, but the only way I could get this one to work was to use 2 windows instead of 5, as seen below: 
+I know we were supposed to have a 5-fold cross validation fo each model, but the only way I could get this code to work was to use 2 windows instead of 5, as seen below: 
 cv_nf = nf.cross_validation(
     df=train_df_with_otb28,
     h=28,
@@ -56,7 +56,7 @@ cv_all = (
 Following this, I now had a single cross validation with data from each model.
 
 # 10. and 11. Evaluating Results and Counting Model Wins
-Using a simple evaluate() function and my combined cross validation, I was able to evalute each model on the following metrics: metrics=[mae, rmse, mape, bias]. Once my evaluation was complete, I began to make a "win_table" to count how many times each model performed the best across the 17 hotels. First, I needed to use melt to convert my data into long format. Once converted I counted the wins using the following code: 
+Using a simple evaluate() function and my combined cross validation, I was able to evalute each model on the following metrics: metrics=[mae, rmse, mape, bias]. Once my evaluation was complete, I began to make a "win_table" to count how many times each model performed the best across the 17 hotels. First, I needed to use melt to convert my data into long format. Once converted, I counted the wins using the following code: 
 wins = eval_long.loc[
     eval_long.groupby(['unique_id', 'metric'])['value'].idxmin() ]
 After counting wins, I structured them into a table by grouping the wins by model and metric. I then sorted them by total wins for convenience. 
@@ -69,7 +69,12 @@ rank_df['rank'] = rank_df.groupby(
 After this, I created a "best_models" table to assign the model with the lowest mae to each hotel. 
 
 # 13. Forecasting Process
+At this stage, I attempted to use my best models programming from # 12 to create forecasts for each hotel. I will acknowledge that this section of my code does not work. After some thorough research, I believe the root cause is due to the fact that 7 out of 8 models are trained on my "train" data frame, that only has 'unique_id', 'ds', and 'y' variables. My 8th model (the LighGBM) is trained on the train_with_otb28 dataframe. This dataframe has 'unique_id', 'ds', 'y', and 'otb_28', which I believe makes my forecast code have an error. The two different dataframes do not work together in the forecasting code in this section. To solve this issue, I believe using one datafranme across all models may work, or forecasting the models separately. However, I cannot forecast the models separately because they code will not be able to use the best_models framework across two different code sections. 
 
+# 14. Plotting Forecasts
+Because my forecasts do not work, this section does not work either. However, I believe the code to be correct under the assumption that my forecasting code did work. In theory, this part of the code would show a plot for each hotel that forecasts the next 28 days of occupancy based on the previous data points. 
+
+-- I apologize for being unable to finish the project fully. I have tried my abosulute best and this was as far as I could make it. 
 
 
 
